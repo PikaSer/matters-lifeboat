@@ -5,7 +5,9 @@
   "description": "給 matters.town 寫作者的開源備份工具。下載完整備份、上傳到 Pinata，或產出自己的靜態網站。",
   "license": "MIT",
   "workspaces": [
-    "packages/*"
+    "packages/core",
+    "packages/app",
+    "packages/landing"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

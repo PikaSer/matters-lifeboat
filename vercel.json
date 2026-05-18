@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {"source": "/app/", "destination": "https://matters-lifeboat-app.vercel.app/"},
+    {"source": "/app/:match*", "destination": "https://matters-lifeboat-app.vercel.app/:match*"},
+    {"source": "/", "destination": "https://matters-lifeboat-landing.vercel.app/"},
+    {"source": "/:match*", "destination": "https://matters-lifeboat-landing.vercel.app/:match*"}
+  ]
+}

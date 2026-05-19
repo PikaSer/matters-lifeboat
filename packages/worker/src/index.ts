@@ -15,6 +15,7 @@ const MATTERS_ORIGIN = "https://matters.town";
 // Allowed front-end origins that may call this proxy.
 // Both prod and preview CF Pages subdomains are allowed.
 const ORIGIN_ALLOWLIST = [
+  /^https:\/\/matters-lifeboat\.pikaser\.net$/,
   /^https:\/\/lifeboat\.matters\.(town|news)$/,
   /^https:\/\/([a-z0-9-]+\.)?matters-lifeboat\.pages\.dev$/,
   /^https:\/\/([a-z0-9-]+\.)?matters-lifeboat-app\.pages\.dev$/,

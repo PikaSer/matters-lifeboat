@@ -26,6 +26,7 @@ export function BackupGate({ title, reason, onComplete, initialUsername = "", ct
   const [logs, setLogs] = useState<string[]>([]);
   const [done, setDone] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
+  const [maxImageNumberInArticle, setMaxImageNumberInArticle] = useState<number>(100);
 
   const addLog = (line: string, err = false) =>
     setLogs((l) => [...l, `${new Date().toLocaleTimeString()} ${err ? "❌ " : ""}${line}`]);
@@ -51,6 +52,7 @@ export function BackupGate({ title, reason, onComplete, initialUsername = "", ct
         userName: clean,
         endpoint,
         includeImages: true,
+        maxImageNumberInArticle: maxImageNumberInArticle,
         onProgress: (p) => {
           setProgress(p);
           if (p.current === 0 || p.current === p.total || p.current % 10 === 0) {
@@ -92,6 +94,22 @@ export function BackupGate({ title, reason, onComplete, initialUsername = "", ct
                 我們支援比如 <code>@mashbean</code>、<code>mashbean</code> 這類 ID、或整條 matters.town 網址
               </>
             }
+          />
+        </div>
+
+        <div style={{ marginBottom: 12 }}>
+          <label
+          htmlFor="maxImageNumberInArticle"
+          >
+            文章中圖像的最大數量（圖像數量超過此數量的文章將被跳過）
+          </label>
+          <input
+          id="maxImageNumberInArticle"
+          type="number"
+          min={0}
+          step={1}
+          value={maxImageNumberInArticle}
+          onChange={(e) => setMaxImageNumberInArticle(e.target.valueAsNumber)}
           />
         </div>
 

@@ -47,6 +47,7 @@ export interface ExportUserOptions {
   endpoint?: string;
   pageSize?: number;
   includeImages?: boolean;
+  maxImageNumberInArticle?: number;
   onProgress?: (progress: ExportProgress) => void;
 }
 
@@ -55,6 +56,7 @@ export interface ExportCollectionOptions {
   endpoint?: string;
   pageSize?: number;
   includeImages?: boolean;
+  maxImageNumberInArticle?: number;
   onProgress?: (progress: ExportProgress) => void;
 }
 

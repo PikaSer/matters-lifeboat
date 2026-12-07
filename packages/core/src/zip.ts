@@ -15,6 +15,7 @@ import {
 
 export interface BuildZipOptions {
   includeImages?: boolean;
+  maxImageNumberInArticle?: number;
   fetchImpl?: typeof fetch;
   onProgress?: (phase: string, done: number, total: number) => void;
 }
@@ -31,17 +32,30 @@ export async function buildExportZip(
   opts: BuildZipOptions = {},
 ): Promise<ZipResult> {
   const includeImages = opts.includeImages ?? true;
+  const maxImageNumberInArticle = typeof opts.maxImageNumberInArticle === 'number' && opts.maxImageNumberInArticle >= 0 ? opts.maxImageNumberInArticle : undefined;
   const zip = new JSZip();
   const userName = "author" in source ? source.author.userName : source.userName
   const displayName = "author" in source ? source.author.displayName : source.displayName
 
   // Collect images upfront so frontmatter rewrites work.
   const urlToLocal = new Map<string, string>();
+  const articles = [];
   const allImageUrls = new Set<string>();
-  if (includeImages) {
-    for (const a of source.articles) {
-      for (const u of extractImageUrls(a)) allImageUrls.add(u);
+
+  for (const a of source.articles) {
+    let shouldAddArticle = true
+    if (includeImages) {
+      const imageUrlsInArticle = extractImageUrls(a)
+      if (maxImageNumberInArticle && imageUrlsInArticle.length > maxImageNumberInArticle) {
+        shouldAddArticle = false
+      }
+      else {
+        for (const u of imageUrlsInArticle) {
+          allImageUrls.add(u);
+        }
+      }
     }
+    if (shouldAddArticle) { articles.push(a); }
   }
 
   let imageAssets: ImageAsset[] = [];
@@ -58,8 +72,8 @@ export async function buildExportZip(
 
   // Write post markdown with rewritten image paths.
   const articlesMeta: Manifest["articles"] = [];
-  for (let i = 0; i < source.articles.length; i++) {
-    const a = source.articles[i]!;
+  for (let i = 0; i < articles.length; i++) {
+    const a = articles[i]!;
     const rewrittenArticle: MattersArticle = {
       ...a,
       markdown: articleBodyToMarkdown(a, urlToLocal),
@@ -81,7 +95,7 @@ export async function buildExportZip(
       sourceUrl: buildMattersArticleUrl(userName, a),
       ipfsGateways: buildGateways(a.dataHash),
     });
-    opts.onProgress?.("packaging", i + 1, source.articles.length);
+    opts.onProgress?.("packaging", i + 1, articles.length);
   }
 
   // Write images.
@@ -101,8 +115,8 @@ export async function buildExportZip(
       displayName,
     },
     stats: {
-      totalArticles: source.articles.length,
-      activeArticles: source.articles.filter((a) => a.state === "active").length,
+      totalArticles: articles.length,
+      activeArticles: articles.filter((a) => a.state === "active").length,
       totalImages: imageAssets.length,
       totalBytes,
     },

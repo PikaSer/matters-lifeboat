@@ -55,6 +55,7 @@ export async function exportUser(opts: ExportUserOptions): Promise<ZipResult> {
 
   const result = await buildExportZip(user, {
     includeImages: opts.includeImages ?? true,
+    maxImageNumberInArticle: opts.maxImageNumberInArticle,
     onProgress: (phase, done, total) =>
       emit({
         phase: phase === "packaging" ? "packaging" : "downloading-images",
@@ -99,6 +100,7 @@ export async function exportCollection(opts: ExportCollectionOptions): Promise<Z
 
   const result = await buildExportZip(collection, {
     includeImages: opts.includeImages ?? true,
+    maxImageNumberInArticle: opts.maxImageNumberInArticle,
     onProgress: (phase, done, total) =>
     emit({
       phase: phase === "packaging" ? "packaging" : "downloading-images",

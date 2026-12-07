@@ -153,7 +153,7 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
         {error && <div className="callout error">{error}</div>}
       </div>
 
-      {(running || progress) && !result && (
+      {(running || progress) && (
         <div className="card">
           <h2>{running ? "備份中⋯" : "已完成"}</h2>
           {progress && (
@@ -177,7 +177,7 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
         </div>
       )}
 
-      {result && (
+      {!running && result && (
         <div className="card">
           <h2>✅ 備份完成</h2>
           <div className="stats">

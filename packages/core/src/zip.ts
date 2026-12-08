@@ -46,7 +46,7 @@ export async function buildExportZip(
     let shouldAddArticle = true
     if (includeImages) {
       const imageUrlsInArticle = extractImageUrls(a)
-      if (maxImageNumberInArticle && imageUrlsInArticle.length > maxImageNumberInArticle) {
+      if (typeof maxImageNumberInArticle === 'number' && imageUrlsInArticle.length > maxImageNumberInArticle) {
         shouldAddArticle = false
       }
       else {

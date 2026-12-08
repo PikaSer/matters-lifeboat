@@ -16,6 +16,7 @@ import {
 export interface BuildZipOptions {
   includeImages?: boolean;
   maxImageNumberInArticle?: number;
+  retainImageUrls?: boolean;
   fetchImpl?: typeof fetch;
   onProgress?: (phase: string, done: number, total: number) => void;
 }
@@ -33,6 +34,7 @@ export async function buildExportZip(
 ): Promise<ZipResult> {
   const includeImages = opts.includeImages ?? true;
   const maxImageNumberInArticle = typeof opts.maxImageNumberInArticle === 'number' && opts.maxImageNumberInArticle >= 0 ? opts.maxImageNumberInArticle : undefined;
+  const retainImageUrls = opts.retainImageUrls ?? false;
   const zip = new JSZip();
   const userName = "author" in source ? source.author.userName : source.userName
   const displayName = "author" in source ? source.author.displayName : source.displayName
@@ -61,13 +63,15 @@ export async function buildExportZip(
   let imageAssets: ImageAsset[] = [];
   let imageFailures: Array<{ url: string; error: string }> = [];
   if (includeImages && allImageUrls.size > 0) {
-    const r = await downloadImages([...allImageUrls], {
-      fetchImpl: opts.fetchImpl,
-      onProgress: (d, t) => opts.onProgress?.("downloading-images", d, t),
-    });
-    imageAssets = r.assets;
-    imageFailures = r.failures;
-    for (const a of imageAssets) urlToLocal.set(a.url, a.filename);
+    if (!retainImageUrls) {
+      const r = await downloadImages([...allImageUrls], {
+        fetchImpl: opts.fetchImpl,
+        onProgress: (d, t) => opts.onProgress?.("downloading-images", d, t),
+      });
+      imageAssets = r.assets;
+      imageFailures = r.failures;
+      for (const a of imageAssets) urlToLocal.set(a.url, a.filename);
+    }
   }
 
   // Write post markdown with rewritten image paths.

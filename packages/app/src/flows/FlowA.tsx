@@ -27,6 +27,7 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
   const [logs, setLogs] = useState<string[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
   const [maxImageNumberInArticle, setMaxImageNumberInArticle] = useState<number>(100);
+  const [includeImages, setIncludeImages] = useState(true);
 
   const addLog = (line: string, err = false) =>
     setLogs((l) => [...l, `${new Date().toLocaleTimeString()} ${err ? "❌ " : ""}${line}`]);
@@ -62,7 +63,7 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
         const r = await exportCollection({
           collectionId: normalizedInput.collectionId,
           endpoint,
-          includeImages: true,
+          includeImages,
           maxImageNumberInArticle: maxImageNumberInArticle,
           onProgress: (p) => {
             setProgress(p);
@@ -80,7 +81,7 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
         const r = await exportUser({
           userName: normalizedInput.username,
           endpoint,
-          includeImages: true,
+          includeImages,
           maxImageNumberInArticle: maxImageNumberInArticle,
           onProgress: (p) => {
             setProgress(p);
@@ -155,6 +156,20 @@ export function FlowA({ session, setSession, onGotoB, onGotoC, onBack }: Props) 
             step={1}
             value={maxImageNumberInArticle}
             onChange={(e) => setMaxImageNumberInArticle(e.target.valueAsNumber)}
+          />
+        </div>
+
+        <div style={{ marginBottom: 12 }}>
+          <label
+          htmlFor="includeImages"
+          >
+            下載圖像（如果停用，圖像的 URL 將保持原樣）
+          </label>
+          <input
+          id="includeImages"
+          type="checkbox"
+          checked={includeImages}
+          onChange={(e) => setIncludeImages(e.target.checked)}
           />
         </div>
 
